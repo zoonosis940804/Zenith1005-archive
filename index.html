@@ -210,6 +210,28 @@ function catClass(c){return{웹:'cat-web',앱:'cat-app',게임:'cat-game',도구
 function catBg(c){return{웹:'#E6F1FB',앱:'#E1F5EE',게임:'#FAECE7',도구:'#FAEEDA',디자인:'#FBEAF0'}[c]||'#F1EFE8'}
 function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
 
+// Base64 파일 다운로드 함수
+function downloadBase64File(base64Data, fileName){
+  // MIME 타입과 데이터 분리
+  const parts = base64Data.split(',');
+  const mimeType = parts[0].match(/:(.*?);/)[1];
+  const bstr = atob(parts[1]);
+  const n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  for(let i=0;i<n;i++){
+    u8arr[i] = bstr.charCodeAt(i);
+  }
+  const blob = new Blob([u8arr], {type: mimeType});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName || 'download';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 function toast(msg){
   const t=document.getElementById('toast');
   if(!t) return;
@@ -265,6 +287,7 @@ function renderHeader(){
   if(S.isAdmin){
     actions = '<span class="admin-badge">ADMIN</span>'
       + '<button class="btn btn-primary btn-sm" data-action="open-add">+ 프로젝트 추가</button>'
+      + '<button class="btn btn-ghost btn-sm" data-action="open-settings">⚙️ 설정</button>'
       + '<button class="btn btn-ghost btn-sm" data-action="logout">로그아웃</button>';
   } else {
     actions = '<button class="btn btn-ghost btn-sm" data-action="open-login">관리자</button>';
@@ -338,7 +361,15 @@ function renderCard(p,i){
   });
   let acts='';
   if(p.link_url) acts+='<a href="'+esc(p.link_url)+'" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none">바로가기</a>';
-  if(p.file_url) acts+='<a href="'+esc(p.file_url)+'" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none">다운로드</a>';
+  if(p.file_url){
+    if(p.file_url.startsWith('data:')){
+      // Base64 파일 다운로드
+      acts+='<button class="btn btn-secondary btn-sm" onclick="downloadBase64File(\''+esc(p.file_url)+'\',\''+esc(p.title)+'\')">다운로드</button>';
+    } else {
+      // URL 링크
+      acts+='<a href="'+esc(p.file_url)+'" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none">다운로드</a>';
+    }
+  }
   if(!p.link_url&&!p.file_url) acts+='<span style="color:var(--sub);font-size:.85rem">링크 없음</span>';
 
   let admin='';
@@ -402,8 +433,13 @@ function openModal(type, editData){
       + '<input type="text" id="f-thumb" value="'+esc(p.thumbnail||'')+'" placeholder="https://...">'
       + '<label>웹페이지 링크</label>'
       + '<input type="text" id="f-link" value="'+esc(p.link_url||'')+'" placeholder="https://...">'
-      + '<label>파일 다운로드 링크</label>'
-      + '<input type="text" id="f-file" value="'+esc(p.file_url||'')+'" placeholder="https://drive.google.com/...">'
+      + '<label>실행파일 또는 파일 다운로드</label>'
+      + '<div style="display:flex;gap:8px;margin-bottom:1rem;">'
+      + '<input type="text" id="f-file" value="'+esc(p.file_url||'')+'" placeholder="또는 링크 입력 (https://...)" style="flex:1;">'
+      + '<input type="file" id="f-file-upload" style="display:none;">'
+      + '<button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById(\'f-file-upload\').click()">파일선택</button>'
+      + '</div>'
+      + '<div id="file-info" style="font-size:.85rem;color:var(--sub);margin-bottom:1rem;"></div>'
       + '<div class="modal-actions">'
       + '<button class="btn btn-ghost" data-action="close-modal">취소</button>'
       + '<button class="btn btn-primary" data-action="save-project">'+(isE?'저장':'추가')+'</button>'
@@ -422,6 +458,23 @@ function openModal(type, editData){
       + '<div class="modal-actions">'
       + '<button class="btn btn-ghost" data-action="close-modal">취소</button>'
       + '<button class="btn btn-primary" data-action="save-profile">저장</button>'
+      + '</div>';
+  }
+
+  if(type === 'settings'){
+    html = '<h2>⚙️ 관리자 설정</h2>'
+      + '<label>현재 비밀번호</label>'
+      + '<input type="password" id="f-current-pw" placeholder="현재 비밀번호를 입력해주세요">'
+      + '<label>새 비밀번호</label>'
+      + '<input type="password" id="f-new-pw" placeholder="새 비밀번호">'
+      + '<label>새 비밀번호 확인</label>'
+      + '<input type="password" id="f-new-pw-confirm" placeholder="새 비밀번호를 다시 입력해주세요">'
+      + '<div style="padding:12px;background:var(--accent-light);border-radius:var(--radius-sm);margin-bottom:1rem;font-size:.85rem;color:var(--accent)">'
+      + '💡 6자 이상의 안전한 비밀번호를 사용하시기 바랍니다.'
+      + '</div>'
+      + '<div class="modal-actions">'
+      + '<button class="btn btn-ghost" data-action="close-modal">취소</button>'
+      + '<button class="btn btn-primary" data-action="change-password">비밀번호 변경</button>'
       + '</div>';
   }
 
@@ -501,6 +554,32 @@ function saveProfile(){
   toast('프로필이 업데이트되었습니다!');
 }
 
+function changePassword(){
+  const currentPw = (document.getElementById('f-current-pw')?.value||'').trim();
+  const newPw = (document.getElementById('f-new-pw')?.value||'').trim();
+  const confirmPw = (document.getElementById('f-new-pw-confirm')?.value||'').trim();
+
+  // 검증
+  if(!currentPw){ toast('현재 비밀번호를 입력해주세요'); return; }
+  if(!newPw){ toast('새 비밀번호를 입력해주세요'); return; }
+  if(newPw !== confirmPw){ toast('새 비밀번호가 일치하지 않습니다'); return; }
+  if(newPw.length < 6){ toast('비밀번호는 6자 이상이어야 합니다'); return; }
+  if(currentPw === newPw){ toast('새 비밀번호가 현재 비밀번호와 동일합니다'); return; }
+
+  // 현재 비밀번호 확인
+  if(currentPw !== CONFIG.ADMIN_PASSWORD){
+    toast('현재 비밀번호가 틀렸습니다');
+    return;
+  }
+
+  // 새 비밀번호 저장
+  CONFIG.ADMIN_PASSWORD = newPw;
+  localStorage.setItem('archive_admin_pw', newPw);
+  
+  closeModal();
+  toast('✅ 비밀번호가 변경되었습니다!');
+}
+
 function doSetup(save){
   if(save){
     const url = (document.getElementById('setup-url')?.value||'').trim();
@@ -511,7 +590,10 @@ function doSetup(save){
       CONFIG.SUPABASE_ANON_KEY = key;
       try { sb = window.supabase.createClient(url, key); useSB = true; } catch(e){}
     }
-    if(pw) CONFIG.ADMIN_PASSWORD = pw;
+    if(pw){
+      CONFIG.ADMIN_PASSWORD = pw;
+      localStorage.setItem('archive_admin_pw', pw);
+    }
   }
   localStorage.setItem('archive_setup_done','1');
   S.setupDone = true;
@@ -535,11 +617,13 @@ document.addEventListener('click', async function(e){
     case 'open-login':  openModal('login'); break;
     case 'open-add':    openModal('add'); break;
     case 'open-profile':openModal('profile'); break;
+    case 'open-settings':openModal('settings'); break;
     case 'logout':      S.isAdmin=false; render(); toast('로그아웃 되었습니다'); break;
     case 'close-modal': closeModal(); break;
     case 'do-login':    doLogin(); break;
     case 'save-project':await saveProject(); break;
     case 'save-profile':saveProfile(); break;
+    case 'change-password':changePassword(); break;
     case 'filter':      S.category = btn.dataset.cat||'전체'; render(); break;
     case 'edit-card': {
       const proj = S.projects.find(x => String(x.id) === String(btn.dataset.id));
@@ -577,6 +661,29 @@ document.addEventListener('input', function(e){
   }
 });
 
+// 파일 업로드 처리
+document.addEventListener('change', function(e){
+  if(e.target.id === 'f-file-upload'){
+    const file = e.target.files[0];
+    if(file){
+      const fileInfo = document.getElementById('file-info');
+      if(fileInfo){
+        fileInfo.innerHTML = '📎 ' + esc(file.name) + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+      }
+      // Base64로 인코딩해서 파일 URL에 저장
+      const reader = new FileReader();
+      reader.onload = function(event){
+        const base64 = event.target.result;
+        const fileUrlInput = document.getElementById('f-file');
+        if(fileUrlInput){
+          fileUrlInput.value = base64;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+});
+
 // 모달 내 Enter 키
 document.addEventListener('keydown', function(e){
   if(e.key === 'Enter' && e.target.id === 'modal-pw'){
@@ -607,7 +714,14 @@ function seedDemos(){
   ]);
 }
 
-if(S.setupDone){ seedDemos(); loadProjects(); }
+if(S.setupDone){
+  // 저장된 비밀번호 불러오기
+  const savedPw = localStorage.getItem('archive_admin_pw');
+  if(savedPw) CONFIG.ADMIN_PASSWORD = savedPw;
+  
+  seedDemos();
+  loadProjects();
+}
 else { render(); }
 </script>
 </body>
