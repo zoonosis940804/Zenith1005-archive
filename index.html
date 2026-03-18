@@ -3,1243 +3,612 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📦 My Archive</title>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/pretendard.min.css" rel="stylesheet">
+<title>My Archive</title>
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg: #F8F6F1;
-    --card-bg: #FFFFFF;
-    --primary: #4A6CF7;
-    --primary-light: #E8EDFE;
-    --accent: #FF6B6B;
-    --accent-green: #2DD4A8;
-    --accent-yellow: #FFBE0B;
-    --accent-purple: #A78BFA;
-    --text: #1E293B;
-    --text-light: #64748B;
-    --border: #E2E8F0;
-    --shadow: 0 4px 24px rgba(0,0,0,0.06);
-    --shadow-hover: 0 12px 40px rgba(74,108,247,0.15);
-    --radius: 20px;
-    --radius-sm: 12px;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FAFAF7;--card:#FFFFFF;--text:#2C2C2A;--sub:#888780;
+  --accent:#534AB7;--accent-light:#EEEDFE;--accent-mid:#7F77DD;
+  --teal:#1D9E75;--teal-light:#E1F5EE;--teal-dark:#0F6E56;
+  --coral:#D85A30;--coral-light:#FAECE7;
+  --pink:#D4537E;--pink-light:#FBEAF0;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --blue:#378ADD;--blue-light:#E6F1FB;
+  --border:#E8E6DF;--shadow:0 2px 16px rgba(0,0,0,0.06);
+  --radius:16px;--radius-sm:10px;
+  --font-display:'Gaegu',cursive;--font-body:'Pretendard Variable',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+.toast{position:fixed;top:24px;right:24px;background:var(--teal);color:#fff;padding:14px 24px;border-radius:var(--radius-sm);font-size:15px;font-weight:600;z-index:9999;transform:translateY(-20px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
 
-  body {
-    font-family: 'Pretendard', -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+.setup-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+.setup-box{background:var(--card);border-radius:var(--radius);padding:3rem;max-width:560px;width:100%;box-shadow:var(--shadow);text-align:center}
+.setup-box h1{font-family:var(--font-display);font-size:2.8rem;color:var(--accent);margin-bottom:.5rem}
+.setup-box p{color:var(--sub);font-size:1rem;margin-bottom:2rem;line-height:1.6}
+.setup-box label{display:block;text-align:left;font-weight:600;font-size:.9rem;margin-bottom:6px;color:var(--text)}
+.setup-box input{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:1rem;font-family:var(--font-body);margin-bottom:1rem;outline:none;transition:border .2s}
+.setup-box input:focus{border-color:var(--accent)}
+.setup-box textarea{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:.85rem;font-family:var(--font-body);margin-bottom:1rem;outline:none;height:80px;resize:vertical;transition:border .2s}
+.setup-box textarea:focus{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:var(--radius-sm);font-size:1rem;font-weight:700;border:none;cursor:pointer;transition:all .15s;font-family:var(--font-body)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-mid);transform:translateY(-1px)}
+.btn-secondary{background:var(--accent-light);color:var(--accent);border:2px solid transparent}
+.btn-secondary:hover{border-color:var(--accent-mid)}
+.btn-danger{background:#FCEBEB;color:#A32D2D}
+.btn-danger:hover{background:#F7C1C1}
+.btn-sm{padding:8px 16px;font-size:.85rem}
+.btn-ghost{background:transparent;color:var(--sub);border:2px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 
-  body::before {
-    content: '';
-    position: fixed;
-    top: -200px; right: -200px;
-    width: 600px; height: 600px;
-    background: radial-gradient(circle, rgba(74,108,247,0.08) 0%, transparent 70%);
-    border-radius: 50%;
-    z-index: 0;
-    pointer-events: none;
-  }
-  body::after {
-    content: '';
-    position: fixed;
-    bottom: -150px; left: -150px;
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, rgba(255,107,107,0.06) 0%, transparent 70%);
-    border-radius: 50%;
-    z-index: 0;
-    pointer-events: none;
-  }
+header{background:var(--card);border-bottom:1px solid var(--border);padding:16px 0;position:sticky;top:0;z-index:100}
+.header-inner{max-width:1280px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--font-display);font-size:2rem;color:var(--accent);font-weight:700;letter-spacing:-1px}
+.header-actions{display:flex;gap:10px;align-items:center}
 
-  .app { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 40px 32px; }
+.layout{max-width:1280px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:280px 1fr;gap:2.5rem}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
 
-  .layout {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 40px;
-    align-items: start;
-  }
+.sidebar{position:sticky;top:100px;align-self:start}
+.profile-card{background:var(--card);border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow);text-align:center}
+.profile-avatar{width:120px;height:120px;border-radius:50%;border:4px solid var(--accent-light);object-fit:cover;margin:0 auto 1rem;display:block;background:var(--accent-light)}
+.profile-avatar-placeholder{width:120px;height:120px;border-radius:50%;border:4px solid var(--accent-light);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;background:var(--accent-light);font-size:2.5rem;color:var(--accent);font-family:var(--font-display)}
+.profile-name{font-family:var(--font-display);font-size:1.8rem;color:var(--text);font-weight:700}
+.profile-bio{color:var(--sub);font-size:.95rem;margin-top:.5rem;line-height:1.6}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1.5rem}
+.stat-item{background:var(--accent-light);border-radius:var(--radius-sm);padding:10px}
+.stat-num{font-family:var(--font-display);font-size:1.6rem;color:var(--accent);font-weight:700}
+.stat-label{font-size:.75rem;color:var(--accent);opacity:.7}
 
-  /* ── Sidebar ── */
-  .sidebar {
-    position: sticky;
-    top: 40px;
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    padding: 32px 24px;
-    box-shadow: var(--shadow);
-    text-align: center;
-    border: 1px solid var(--border);
-  }
+.main-content{min-width:0}
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:2rem;align-items:center}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:12px 16px 12px 44px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:1rem;font-family:var(--font-body);outline:none;background:var(--card);transition:border .2s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sub)}
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 18px;border-radius:20px;font-size:.9rem;font-weight:600;border:2px solid var(--border);background:var(--card);cursor:pointer;transition:all .15s;font-family:var(--font-body);white-space:nowrap}
+.chip:hover{border-color:var(--accent-mid);color:var(--accent)}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 
-  .profile-img-wrap {
-    width: 140px; height: 140px;
-    margin: 0 auto 20px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 4px solid var(--primary-light);
-    box-shadow: 0 8px 24px rgba(74,108,247,0.12);
-    position: relative;
-    transition: transform 0.3s;
-  }
-  .admin-mode .profile-img-wrap { cursor: pointer; }
-  .profile-img-wrap:hover { transform: scale(1.05); }
-  .profile-img-wrap img {
-    width: 100%; height: 100%; object-fit: cover;
-  }
-  .profile-img-wrap .edit-overlay {
-    display: none;
-    position: absolute; inset: 0;
-    background: rgba(0,0,0,0.4);
-    color: white;
-    font-size: 14px;
-    align-items: center; justify-content: center;
-    border-radius: 50%;
-  }
-  .admin-mode .profile-img-wrap .edit-overlay { display: flex; }
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+.project-card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:all .2s;border:2px solid transparent;position:relative}
+.project-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.1);border-color:var(--accent-light)}
+.card-thumb{width:100%;height:180px;object-fit:cover;background:var(--accent-light);display:block}
+.card-thumb-placeholder{width:100%;height:180px;display:flex;align-items:center;justify-content:center;font-size:3rem;font-family:var(--font-display);color:var(--accent)}
+.card-body{padding:1.25rem}
+.card-category{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:10px}
+.cat-web{background:var(--blue-light);color:#185FA5}
+.cat-app{background:var(--teal-light);color:var(--teal-dark)}
+.cat-game{background:var(--coral-light);color:#993C1D}
+.cat-tool{background:var(--amber-light);color:#854F0B}
+.cat-design{background:var(--pink-light);color:#993556}
+.cat-other{background:#F1EFE8;color:#5F5E5A}
+.card-title{font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.card-desc{font-size:.9rem;color:var(--sub);line-height:1.6;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag{font-size:.75rem;padding:4px 10px;border-radius:20px;background:var(--bg);color:var(--sub);font-weight:600}
+.card-actions{display:flex;gap:8px}
+.card-actions .btn{flex:1;justify-content:center;font-size:.85rem;padding:10px}
 
-  .profile-name {
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin-bottom: 6px;
-    letter-spacing: -0.5px;
-  }
-  .profile-bio {
-    font-size: 0.95rem;
-    color: var(--text-light);
-    line-height: 1.6;
-    margin-bottom: 20px;
-  }
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--sub)}
+.empty-state .icon{font-size:4rem;margin-bottom:1rem;font-family:var(--font-display);color:var(--accent-mid)}
+.empty-state p{font-size:1.1rem}
 
-  .stat-row {
-    display: flex; gap: 12px; justify-content: center;
-    margin-bottom: 20px;
-  }
-  .stat-box {
-    background: var(--primary-light);
-    padding: 10px 16px;
-    border-radius: var(--radius-sm);
-    text-align: center;
-    flex: 1;
-  }
-  .stat-box .num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
-  .stat-box .label { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:var(--radius);padding:2rem;max-width:600px;width:100%;max-height:90vh;overflow-y:auto}
+.modal h2{font-family:var(--font-display);font-size:2rem;color:var(--accent);margin-bottom:1.5rem}
+.modal label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px;color:var(--text)}
+.modal input,.modal select,.modal textarea{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:.95rem;font-family:var(--font-body);margin-bottom:1rem;outline:none;transition:border .2s}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--accent)}
+.modal textarea{height:80px;resize:vertical}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:1rem}
 
-  .admin-btn {
-    width: 100%;
-    padding: 12px;
-    border: 2px dashed var(--border);
-    background: transparent;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    font-size: 0.9rem;
-    color: var(--text-light);
-    transition: all 0.3s;
-    font-family: inherit;
-    margin-top: 8px;
-  }
-  .admin-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-    background: var(--primary-light);
-  }
-  .admin-btn.active {
-    background: var(--primary);
-    color: white;
-    border-style: solid;
-    border-color: var(--primary);
-  }
+.admin-badge{background:var(--coral);color:#fff;font-size:.7rem;padding:3px 8px;border-radius:20px;font-weight:700;letter-spacing:1px}
+.card-admin-actions{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.card-admin-btn{width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .15s}
+.card-edit-btn{background:rgba(255,255,255,0.9);color:var(--accent)}
+.card-edit-btn:hover{background:var(--accent);color:#fff}
+.card-delete-btn{background:rgba(255,255,255,0.9);color:#A32D2D}
+.card-delete-btn:hover{background:#A32D2D;color:#fff}
 
-  /* ── Main Content ── */
-  .main-content { min-width: 0; }
+.footer{text-align:center;padding:3rem 2rem;color:var(--sub);font-size:.85rem;border-top:1px solid var(--border);margin-top:3rem}
+.footer a{color:var(--accent);text-decoration:none}
 
-  .page-header { margin-bottom: 32px; }
-  .page-title {
-    font-size: 2.4rem;
-    font-weight: 900;
-    letter-spacing: -1px;
-    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 8px;
-  }
-  .page-subtitle {
-    font-size: 1.1rem;
-    color: var(--text-light);
-  }
-
-  /* ── Filter Bar ── */
-  .filter-bar {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 28px;
-  }
-
-  .search-box {
-    flex: 1;
-    min-width: 200px;
-    position: relative;
-  }
-  .search-box input {
-    width: 100%;
-    padding: 14px 20px 14px 48px;
-    border: 2px solid var(--border);
-    border-radius: 50px;
-    font-size: 1rem;
-    background: var(--card-bg);
-    outline: none;
-    transition: border 0.3s, box-shadow 0.3s;
-    font-family: inherit;
-  }
-  .search-box input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(74,108,247,0.1);
-  }
-  .search-box .icon {
-    position: absolute;
-    left: 18px; top: 50%;
-    transform: translateY(-50%);
-    font-size: 1.2rem;
-    opacity: 0.4;
-  }
-
-  .cat-pills {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .cat-pill {
-    padding: 10px 20px;
-    border-radius: 50px;
-    border: 2px solid var(--border);
-    background: var(--card-bg);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.25s;
-    font-family: inherit;
-    white-space: nowrap;
-  }
-  .cat-pill:hover { border-color: var(--primary); color: var(--primary); }
-  .cat-pill.active {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-  }
-
-  /* ── Cards Grid ── */
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 24px;
-  }
-
-  .project-card {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    overflow: hidden;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    animation: cardIn 0.5s ease both;
-  }
-  .project-card:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-hover);
-  }
-
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .card-thumb {
-    width: 100%;
-    height: 200px;
-    background: linear-gradient(135deg, var(--primary-light), #f0e6ff);
-    overflow: hidden;
-    position: relative;
-  }
-  .card-thumb img {
-    width: 100%; height: 100%; object-fit: cover;
-    transition: transform 0.4s;
-  }
-  .project-card:hover .card-thumb img { transform: scale(1.05); }
-
-  .card-category-badge {
-    position: absolute;
-    top: 12px; left: 12px;
-    padding: 6px 14px;
-    border-radius: 50px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: white;
-    backdrop-filter: blur(8px);
-  }
-  .badge-web { background: rgba(74,108,247,0.85); }
-  .badge-app { background: rgba(45,212,168,0.85); }
-  .badge-design { background: rgba(167,139,250,0.85); }
-  .badge-tool { background: rgba(255,190,11,0.85); }
-  .badge-etc { background: rgba(255,107,107,0.85); }
-
-  .card-body { padding: 24px; }
-
-  .card-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    margin-bottom: 8px;
-    letter-spacing: -0.3px;
-    line-height: 1.4;
-  }
-  .card-desc {
-    font-size: 0.9rem;
-    color: var(--text-light);
-    line-height: 1.7;
-    margin-bottom: 16px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 16px;
-  }
-  .tag {
-    padding: 4px 12px;
-    background: var(--bg);
-    border-radius: 50px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-light);
-  }
-
-  .card-actions { display: flex; gap: 8px; }
-  .card-btn {
-    flex: 1;
-    padding: 12px;
-    border-radius: var(--radius-sm);
-    border: none;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.25s;
-    font-family: inherit;
-    text-decoration: none;
-    text-align: center;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .btn-link { background: var(--primary); color: white; }
-  .btn-link:hover { background: #3B5DE7; transform: translateY(-2px); }
-  .btn-download { background: var(--accent-green); color: white; }
-  .btn-download:hover { background: #1DC091; transform: translateY(-2px); }
-
-  .card-admin-actions {
-    display: none;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-  .admin-mode .card-admin-actions { display: flex; }
-
-  .btn-edit, .btn-delete {
-    flex: 1;
-    padding: 8px;
-    border-radius: 8px;
-    border: none;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.2s;
-  }
-  .btn-edit { background: var(--accent-yellow); color: var(--text); }
-  .btn-edit:hover { filter: brightness(0.9); }
-  .btn-delete { background: var(--accent); color: white; }
-  .btn-delete:hover { filter: brightness(0.9); }
-
-  .add-card {
-    display: none;
-    border: 3px dashed var(--border);
-    border-radius: var(--radius);
-    min-height: 320px;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s;
-    flex-direction: column;
-    gap: 12px;
-    color: var(--text-light);
-    background: transparent;
-    font-family: inherit;
-    width: 100%;
-  }
-  .admin-mode .add-card { display: flex; }
-  .add-card:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-    background: var(--primary-light);
-  }
-  .add-card .plus { font-size: 3rem; font-weight: 300; }
-  .add-card .label { font-size: 1rem; font-weight: 600; }
-
-  /* ── Modal ── */
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.4);
-    backdrop-filter: blur(4px);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .modal-overlay.show { display: flex; }
-
-  .modal {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    padding: 36px;
-    max-width: 560px;
-    width: 100%;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.2);
-    max-height: 85vh;
-    overflow-y: auto;
-    animation: modalIn 0.3s ease;
-  }
-  @keyframes modalIn {
-    from { opacity: 0; transform: scale(0.95) translateY(20px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .modal h2 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin-bottom: 24px;
-  }
-
-  .form-group { margin-bottom: 18px; }
-  .form-group label {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-bottom: 6px;
-    color: var(--text-light);
-  }
-  .form-group input,
-  .form-group textarea,
-  .form-group select {
-    width: 100%;
-    padding: 12px 16px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 0.95rem;
-    font-family: inherit;
-    outline: none;
-    transition: border 0.3s;
-    background: var(--bg);
-  }
-  .form-group input:focus,
-  .form-group textarea:focus,
-  .form-group select:focus {
-    border-color: var(--primary);
-  }
-  .form-group textarea { resize: vertical; min-height: 80px; }
-
-  .modal-btns {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-  }
-  .modal-btns button {
-    flex: 1;
-    padding: 14px;
-    border-radius: var(--radius-sm);
-    border: none;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.2s;
-  }
-  .modal-btns .cancel { background: var(--bg); color: var(--text-light); }
-  .modal-btns .save { background: var(--primary); color: white; }
-  .modal-btns .save:hover { background: #3B5DE7; }
-
-  .pw-error {
-    color: var(--accent);
-    font-size: 0.85rem;
-    margin-top: 8px;
-    display: none;
-  }
-
-  /* ── Toast ── */
-  .toast {
-    position: fixed;
-    bottom: 32px;
-    right: 32px;
-    padding: 16px 28px;
-    border-radius: var(--radius-sm);
-    color: white;
-    font-weight: 700;
-    font-size: 0.95rem;
-    z-index: 2000;
-    transform: translateY(100px);
-    opacity: 0;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    font-family: inherit;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; }
-  .toast-success { background: var(--accent-green); }
-  .toast-error { background: var(--accent); }
-
-  .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--text-light);
-    grid-column: 1 / -1;
-  }
-  .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
-  .empty-state .msg { font-size: 1.1rem; }
-
-  .loading {
-    text-align: center;
-    padding: 60px;
-    grid-column: 1 / -1;
-  }
-  .spinner {
-    width: 48px; height: 48px;
-    border: 4px solid var(--border);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 0 auto 16px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── Config Banner ── */
-  .config-banner {
-    background: linear-gradient(135deg, #FFF3E0, #FFECB3);
-    border: 2px solid #FFB74D;
-    border-radius: var(--radius);
-    padding: 28px 32px;
-    margin-bottom: 28px;
-  }
-  .config-banner h3 { font-size: 1.2rem; margin-bottom: 12px; color: #E65100; }
-  .config-banner p { font-size: 0.9rem; color: #BF360C; line-height: 1.7; margin-bottom: 12px; }
-  .config-banner code {
-    background: rgba(0,0,0,0.08);
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-  }
-  .config-banner .setup-btn {
-    padding: 10px 24px;
-    background: #FF9800;
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.95rem;
-    margin-top: 8px;
-  }
-  .config-banner .setup-btn:hover { background: #F57C00; }
-
-  .config-modal .form-group small {
-    display: block;
-    margin-top: 4px;
-    color: var(--text-light);
-    font-size: 0.78rem;
-  }
-
-  /* ── Demo Banner ── */
-  .demo-banner {
-    background: linear-gradient(135deg, var(--primary-light), #f0e6ff);
-    border: 2px solid var(--primary);
-    border-radius: var(--radius);
-    padding: 20px 28px;
-    margin-bottom: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .demo-banner p { font-size: 0.95rem; color: var(--primary); font-weight: 600; }
-  .demo-banner button {
-    padding: 10px 20px;
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
-
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-    .sidebar {
-      position: static;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      text-align: left;
-      padding: 20px 24px;
-    }
-    .profile-img-wrap {
-      width: 80px; height: 80px;
-      margin: 0;
-      flex-shrink: 0;
-    }
-    .stat-row { justify-content: flex-start; }
-    .cards-grid { grid-template-columns: 1fr; }
-    .page-title { font-size: 1.8rem; }
-  }
+.loading-spinner{display:inline-block;width:20px;height:20px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both}
 </style>
 </head>
 <body>
 
-<div class="app" id="app">
-  <!-- Config Banner -->
-  <div class="config-banner" id="configBanner" style="display:none;">
-    <h3>⚙️ Supabase 연동 설정이 필요합니다</h3>
-    <p>이 아카이브는 <strong>Supabase</strong>를 데이터베이스로 사용합니다. 아래 버튼을 눌러 Supabase URL과 API Key를 입력해주세요.</p>
-    <p>Supabase 프로젝트가 없다면 <code>supabase.com</code>에서 무료로 만들 수 있어요!</p>
-    <button class="setup-btn" onclick="openConfigModal()">🔧 Supabase 설정하기</button>
-  </div>
+<!-- 메인 앱 컨테이너 -->
+<div id="app"></div>
 
-  <!-- Demo Banner -->
-  <div class="demo-banner" id="demoBanner" style="display:none;">
-    <p>🎨 데모 모드로 실행 중입니다. Supabase를 연결하면 데이터가 영구 저장됩니다.</p>
-    <button onclick="openConfigModal()">Supabase 연결</button>
-  </div>
-
-  <div class="layout">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="profile-img-wrap" onclick="handleProfileClick()">
-        <img id="profileImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect fill='%23E8EDFE' width='200' height='200'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='80' fill='%234A6CF7'%3E😊%3C/text%3E%3C/svg%3E" alt="Profile">
-        <div class="edit-overlay">📷 변경</div>
-      </div>
-      <div>
-        <div class="profile-name" id="profileName">내 아카이브</div>
-        <div class="profile-bio" id="profileBio">프로젝트와 작업물을 한곳에서 관리합니다.</div>
-        <div class="stat-row">
-          <div class="stat-box">
-            <div class="num" id="totalCount">0</div>
-            <div class="label">전체</div>
-          </div>
-          <div class="stat-box">
-            <div class="num" id="catCount">0</div>
-            <div class="label">카테고리</div>
-          </div>
-        </div>
-        <button class="admin-btn" id="adminToggle" onclick="toggleAdmin()">🔐 관리자 모드</button>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-      <div class="page-header">
-        <h1 class="page-title">프로젝트 아카이브</h1>
-        <p class="page-subtitle">작업물을 카드형으로 한눈에 확인하세요</p>
-      </div>
-
-      <div class="filter-bar">
-        <div class="search-box">
-          <span class="icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="제목, 설명, 태그로 검색..." oninput="filterCards()">
-        </div>
-        <div class="cat-pills" id="catPills">
-          <button class="cat-pill active" data-cat="all" onclick="selectCategory(this)">전체</button>
-        </div>
-      </div>
-
-      <div class="cards-grid" id="cardsGrid">
-        <div class="loading" id="loadingState">
-          <div class="spinner"></div>
-          <p>프로젝트를 불러오는 중...</p>
-        </div>
-      </div>
-    </main>
-  </div>
+<!-- 모달: 항상 DOM에 존재, open 클래스로 토글 -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-body"></div>
 </div>
 
-<!-- Password Modal -->
-<div class="modal-overlay" id="pwModal">
-  <div class="modal" style="max-width:400px;">
-    <h2>🔐 관리자 인증</h2>
-    <p style="color:var(--text-light);margin-bottom:20px;">관리자 비밀번호를 입력해주세요.</p>
-    <div style="display:flex;gap:10px;">
-      <input type="password" id="pwInput" placeholder="비밀번호" style="flex:1;padding:14px 18px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:1.1rem;font-family:inherit;outline:none;letter-spacing:4px;" onkeydown="if(event.key==='Enter')checkPassword()">
-      <button style="padding:14px 24px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:white;font-weight:700;cursor:pointer;font-family:inherit;" onclick="checkPassword()">확인</button>
-    </div>
-    <div class="pw-error" id="pwError">비밀번호가 틀렸습니다.</div>
-    <div style="margin-top:16px;">
-      <button style="background:none;border:none;color:var(--text-light);cursor:pointer;font-family:inherit;font-size:0.85rem;" onclick="closePwModal()">취소</button>
-    </div>
-  </div>
-</div>
-
-<!-- Project Edit Modal -->
-<div class="modal-overlay" id="editModal">
-  <div class="modal">
-    <h2 id="editModalTitle">✏️ 프로젝트 추가</h2>
-    <input type="hidden" id="editId">
-    <div class="form-group">
-      <label>제목 *</label>
-      <input type="text" id="editTitle" placeholder="프로젝트 이름">
-    </div>
-    <div class="form-group">
-      <label>설명</label>
-      <textarea id="editDesc" placeholder="프로젝트에 대한 설명"></textarea>
-    </div>
-    <div class="form-group">
-      <label>카테고리</label>
-      <select id="editCategory">
-        <option value="웹">🌐 웹</option>
-        <option value="앱">📱 앱</option>
-        <option value="디자인">🎨 디자인</option>
-        <option value="도구">🛠️ 도구</option>
-        <option value="기타">📦 기타</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>태그 (쉼표로 구분)</label>
-      <input type="text" id="editTags" placeholder="React, TypeScript, UI">
-    </div>
-    <div class="form-group">
-      <label>썸네일 이미지 URL</label>
-      <input type="text" id="editThumb" placeholder="https://...">
-    </div>
-    <div class="form-group">
-      <label>웹페이지 링크</label>
-      <input type="text" id="editLink" placeholder="https://...">
-    </div>
-    <div class="form-group">
-      <label>파일 다운로드 링크</label>
-      <input type="text" id="editFile" placeholder="https://... (exe, zip 등)">
-    </div>
-    <div class="modal-btns">
-      <button class="cancel" onclick="closeEditModal()">취소</button>
-      <button class="save" onclick="saveProject()">저장</button>
-    </div>
-  </div>
-</div>
-
-<!-- Profile Edit Modal -->
-<div class="modal-overlay" id="profileModal">
-  <div class="modal" style="max-width:440px;">
-    <h2>👤 프로필 수정</h2>
-    <div class="form-group">
-      <label>이름</label>
-      <input type="text" id="editProfileName" placeholder="표시할 이름">
-    </div>
-    <div class="form-group">
-      <label>소개</label>
-      <textarea id="editProfileBio" placeholder="짧은 소개글"></textarea>
-    </div>
-    <div class="form-group">
-      <label>프로필 이미지 URL</label>
-      <input type="text" id="editProfileImg" placeholder="https://...">
-    </div>
-    <div class="modal-btns">
-      <button class="cancel" onclick="closeProfileModal()">취소</button>
-      <button class="save" onclick="saveProfile()">저장</button>
-    </div>
-  </div>
-</div>
-
-<!-- Supabase Config Modal -->
-<div class="modal-overlay config-modal" id="configModal">
-  <div class="modal" style="max-width:560px;">
-    <h2>🔧 Supabase 설정</h2>
-    <div class="form-group">
-      <label>Supabase URL</label>
-      <input type="text" id="cfgUrl" placeholder="https://xxxxx.supabase.co">
-      <small>프로젝트 Settings → API에서 확인</small>
-    </div>
-    <div class="form-group">
-      <label>Anon Public Key</label>
-      <input type="text" id="cfgKey" placeholder="eyJhbGci...">
-      <small>프로젝트 Settings → API → anon public</small>
-    </div>
-    <div class="form-group">
-      <label>관리자 비밀번호 설정</label>
-      <input type="password" id="cfgPw" placeholder="관리자 모드 접근 비밀번호">
-    </div>
-    <div style="background:var(--bg);border-radius:var(--radius-sm);padding:16px;margin-top:8px;">
-      <p style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">📋 Supabase SQL Editor에서 아래 SQL을 실행하세요:</p>
-      <pre style="font-size:0.72rem;background:#1E293B;color:#E2E8F0;padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;line-height:1.5;"><code>-- 1) projects 테이블
-CREATE TABLE projects (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  title TEXT NOT NULL,
-  description TEXT,
-  category TEXT DEFAULT '기타',
-  tags TEXT,
-  thumbnail TEXT,
-  link TEXT,
-  file_url TEXT,
-  sort_order INT DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-
--- 2) profile 테이블
-CREATE TABLE profile (
-  id INT PRIMARY KEY DEFAULT 1,
-  name TEXT DEFAULT '내 아카이브',
-  bio TEXT,
-  image_url TEXT
-);
-
-INSERT INTO profile (id, name, bio)
-VALUES (1, '내 아카이브', '프로젝트와 작업물을 한곳에서 관리합니다.');
-
--- RLS 정책
-ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "public_all" ON projects FOR ALL USING (true) WITH CHECK (true);
-ALTER TABLE profile ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "public_all" ON profile FOR ALL USING (true) WITH CHECK (true);</code></pre>
-    </div>
-    <div class="modal-btns" style="margin-top:20px;">
-      <button class="cancel" onclick="closeConfigModal()">취소</button>
-      <button class="save" onclick="saveConfig()">저장 및 연결</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
+<!-- 토스트 -->
 <div class="toast" id="toast"></div>
 
 <script>
-// ═══════════════════════════════════
-// State
-// ═══════════════════════════════════
-let sb = null;
-let isAdmin = false;
-let projects = [];
-let profile = { name: '내 아카이브', bio: '프로젝트와 작업물을 한곳에서 관리합니다.', image_url: '' };
-let activeCategory = 'all';
-let ADMIN_PASSWORD = '1234';
-let isDemoMode = false;
+// ============================================================
+//  CONFIG — 여기만 수정하세요
+// ============================================================
+const CONFIG = {
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: '',
+  ADMIN_PASSWORD: '1234',
+  SITE_TITLE: 'My Archive',
+  PROFILE_NAME: '관리자',
+  PROFILE_BIO: '프로젝트를 모아둔 나만의 아카이브입니다.',
+  CATEGORIES: ['전체','웹','앱','게임','도구','디자인','기타']
+};
 
-// Demo data
-const DEMO_PROJECTS = [
-  { id: 'd1', title: '학급 홈페이지', description: '우리 반 소식을 공유하는 미니 홈페이지입니다. 학생들이 직접 글을 올릴 수 있어요.', category: '웹', tags: 'HTML, CSS, 학급운영', thumbnail: '', link: 'https://example.com', file_url: '', sort_order: 0 },
-  { id: 'd2', title: '타이머 앱', description: '수업 시간 관리를 위한 귀여운 타이머 앱. 쉬는 시간 알림 기능 포함!', category: '도구', tags: 'JavaScript, 수업도구, 타이머', thumbnail: '', link: '', file_url: 'https://example.com/timer.zip', sort_order: 1 },
-  { id: 'd3', title: '독서 기록 카드', description: '학생들의 독서 활동을 기록하고 관리하는 예쁜 카드 디자인 템플릿.', category: '디자인', tags: 'Figma, 독서교육, 템플릿', thumbnail: '', link: 'https://example.com', file_url: '', sort_order: 2 },
-  { id: 'd4', title: '출석체크 시스템', description: 'QR코드로 간편하게 출석을 체크할 수 있는 모바일 웹 앱입니다.', category: '앱', tags: 'React, QR코드, 출석', thumbnail: '', link: 'https://example.com', file_url: '', sort_order: 3 },
-  { id: 'd5', title: '성적 분석 도구', description: '시험 성적을 입력하면 자동으로 그래프와 통계를 생성해주는 엑셀 매크로.', category: '도구', tags: 'Excel, VBA, 성적관리', thumbnail: '', link: '', file_url: 'https://example.com/grade.xlsm', sort_order: 4 },
-];
+// ============================================================
+//  SUPABASE
+// ============================================================
+let sb = null, useSB = false;
+if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) {
+  try { sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); useSB = true; } catch(e) {}
+}
 
-// ═══════════════════════════════════
-// Init
-// ═══════════════════════════════════
-window.addEventListener('DOMContentLoaded', () => {
-  const cfg = getConfig();
-  if (cfg && cfg.url && cfg.key) {
-    ADMIN_PASSWORD = cfg.password || '1234';
-    initSupabase(cfg.url, cfg.key);
+// ============================================================
+//  LOCAL STORAGE
+// ============================================================
+const SK = 'archive_projects', PK = 'archive_profile';
+function getLS(k,d){ try{return JSON.parse(localStorage.getItem(k))||d}catch{return d} }
+function setLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
+
+// ============================================================
+//  DATA LAYER
+// ============================================================
+const DB = {
+  async list(){
+    if(useSB){ const{data}=await sb.from('projects').select('*').order('created_at',{ascending:false}); return data||[] }
+    return getLS(SK,[]);
+  },
+  async add(p){
+    if(useSB){ const{data}=await sb.from('projects').insert([p]).select(); return data?.[0] }
+    const list=getLS(SK,[]); p.id=Date.now(); p.created_at=new Date().toISOString(); list.unshift(p); setLS(SK,list); return p;
+  },
+  async update(id,u){
+    if(useSB){ const{data}=await sb.from('projects').update(u).eq('id',id).select(); return data?.[0] }
+    const list=getLS(SK,[]); const i=list.findIndex(x=>x.id===id); if(i>=0){Object.assign(list[i],u);setLS(SK,list);return list[i]} return null;
+  },
+  async remove(id){
+    if(useSB){ await sb.from('projects').delete().eq('id',id); return true }
+    setLS(SK,getLS(SK,[]).filter(x=>x.id!==id)); return true;
+  },
+  getProfile(){ return getLS(PK,{name:CONFIG.PROFILE_NAME,bio:CONFIG.PROFILE_BIO,avatar:''}) },
+  saveProfile(d){ setLS(PK,d) }
+};
+
+// ============================================================
+//  STATE
+// ============================================================
+let S = {
+  projects:[], profile:DB.getProfile(),
+  isAdmin:false, search:'', category:'전체',
+  modalType:null, editProj:null, loading:true,
+  setupDone: !!(CONFIG.SUPABASE_URL || localStorage.getItem(SK)!==null || localStorage.getItem('archive_setup_done'))
+};
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function catClass(c){return{웹:'cat-web',앱:'cat-app',게임:'cat-game',도구:'cat-tool',디자인:'cat-design'}[c]||'cat-other'}
+function catBg(c){return{웹:'#E6F1FB',앱:'#E1F5EE',게임:'#FAECE7',도구:'#FAEEDA',디자인:'#FBEAF0'}[c]||'#F1EFE8'}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  if(!t) return;
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ============================================================
+//  RENDER — #app 영역만 다시 그림 (모달은 건드리지 않음)
+// ============================================================
+function render(){
+  const app=document.getElementById('app');
+  if(!app) return;
+
+  if(!S.setupDone){ app.innerHTML=renderSetup(); return; }
+
+  const filtered=S.projects.filter(p=>{
+    const mc=S.category==='전체'||p.category===S.category;
+    const q=S.search.toLowerCase();
+    const ms=!q||[p.title,p.description,p.tags].some(v=>(v||'').toLowerCase().includes(q));
+    return mc&&ms;
+  });
+
+  app.innerHTML = renderHeader()
+    + '<div class="layout">'
+    + '<aside class="sidebar">' + renderSidebar() + '</aside>'
+    + '<main class="main-content">'
+    + renderFilters()
+    + (S.loading ? '<div style="text-align:center;padding:4rem"><div class="loading-spinner"></div></div>' : renderCards(filtered))
+    + '</main></div>'
+    + '<footer class="footer">Powered by <a href="#">My Archive</a></footer>';
+}
+
+function renderSetup(){
+  return '<div class="setup-screen"><div class="setup-box">'
+    + '<h1>My Archive</h1>'
+    + '<p>프로젝트 아카이브를 시작해볼까요?<br>Supabase를 연동하거나, 건너뛰면 브라우저 저장소를 사용합니다.</p>'
+    + '<label>Supabase URL (선택)</label>'
+    + '<input type="text" id="setup-url" placeholder="https://xxxxx.supabase.co">'
+    + '<label>Supabase Anon Key (선택)</label>'
+    + '<textarea id="setup-key" placeholder="eyJhbGci..."></textarea>'
+    + '<label>관리자 비밀번호</label>'
+    + '<input type="password" id="setup-pw" placeholder="관리자 접속 비밀번호" value="1234">'
+    + '<div style="display:flex;gap:10px;margin-top:1rem;justify-content:center">'
+    + '<button class="btn btn-ghost" data-action="setup-skip">건너뛰기</button>'
+    + '<button class="btn btn-primary" data-action="setup-save">시작하기</button>'
+    + '</div></div></div>';
+}
+
+function renderHeader(){
+  let actions = '';
+  if(S.isAdmin){
+    actions = '<span class="admin-badge">ADMIN</span>'
+      + '<button class="btn btn-primary btn-sm" data-action="open-add">+ 프로젝트 추가</button>'
+      + '<button class="btn btn-ghost btn-sm" data-action="logout">로그아웃</button>';
   } else {
-    // Start in demo mode
-    startDemoMode();
+    actions = '<button class="btn btn-ghost btn-sm" data-action="open-login">관리자</button>';
   }
-});
-
-function getConfig() {
-  try {
-    return JSON.parse(localStorage.getItem('archive_sb_cfg') || 'null');
-  } catch { return null; }
+  return '<header><div class="header-inner">'
+    + '<div class="logo">' + esc(CONFIG.SITE_TITLE) + '</div>'
+    + '<div class="header-actions">' + actions + '</div>'
+    + '</div></header>';
 }
 
-function startDemoMode() {
-  isDemoMode = true;
-  document.getElementById('configBanner').style.display = 'block';
-  document.getElementById('demoBanner').style.display = 'flex';
-  projects = [...DEMO_PROJECTS];
-  renderCategories();
-  renderCards();
-  updateStats();
+function renderSidebar(){
+  const p=S.profile;
+  let av;
+  if(p.avatar){
+    av = '<img class="profile-avatar" src="'+esc(p.avatar)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+      + '<div class="profile-avatar-placeholder" style="display:none">'+esc((p.name||'A')[0])+'</div>';
+  } else {
+    av = '<div class="profile-avatar-placeholder">'+esc((p.name||'A')[0])+'</div>';
+  }
+  const cats={}; S.projects.forEach(x=>{cats[x.category]=(cats[x.category]||0)+1});
+  return '<div class="profile-card">'
+    + av
+    + '<div class="profile-name">'+esc(p.name||CONFIG.PROFILE_NAME)+'</div>'
+    + '<div class="profile-bio">'+esc(p.bio||CONFIG.PROFILE_BIO)+'</div>'
+    + '<div class="profile-stats">'
+    + '<div class="stat-item"><div class="stat-num">'+S.projects.length+'</div><div class="stat-label">프로젝트</div></div>'
+    + '<div class="stat-item"><div class="stat-num">'+Object.keys(cats).length+'</div><div class="stat-label">카테고리</div></div>'
+    + '</div>'
+    + (S.isAdmin ? '<button class="btn btn-secondary btn-sm" style="margin-top:1rem;width:100%" data-action="open-profile">프로필 수정</button>' : '')
+    + '</div>';
 }
 
-function initSupabase(url, key) {
-  sb = window.supabase.createClient(url, key);
-  isDemoMode = false;
-  document.getElementById('configBanner').style.display = 'none';
-  document.getElementById('demoBanner').style.display = 'none';
-  loadProfile();
+function renderFilters(){
+  let chips='';
+  CONFIG.CATEGORIES.forEach(c=>{
+    chips += '<button class="chip '+(S.category===c?'active':'')+'" data-action="filter" data-cat="'+c+'">'+c+'</button>';
+  });
+  return '<div class="filter-bar">'
+    + '<div class="search-box">'
+    + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>'
+    + '<input type="text" placeholder="프로젝트 검색..." id="search-input" value="'+esc(S.search)+'">'
+    + '</div>'
+    + '<div class="filter-chips">'+chips+'</div>'
+    + '</div>';
+}
+
+function renderCards(list){
+  if(!list.length){
+    return '<div class="empty-state"><div class="icon">( ˘ω˘ )</div><p>'
+      + (S.search||S.category!=='전체' ? '검색 결과가 없어요' : '아직 프로젝트가 없어요')
+      + '</p>'
+      + (S.isAdmin ? '<button class="btn btn-primary" style="margin-top:1.5rem" data-action="open-add">+ 첫 프로젝트 추가하기</button>' : '')
+      + '</div>';
+  }
+  let html='<div class="cards-grid">';
+  list.forEach((p,i)=>{ html+=renderCard(p,i); });
+  html+='</div>';
+  return html;
+}
+
+function renderCard(p,i){
+  let thumb;
+  if(p.thumbnail){
+    thumb='<img class="card-thumb" src="'+esc(p.thumbnail)+'" onerror="this.outerHTML=\'<div class=card-thumb-placeholder style=background:'+catBg(p.category)+'>'+esc((p.title||'P')[0])+'</div>\'">';
+  } else {
+    thumb='<div class="card-thumb-placeholder" style="background:'+catBg(p.category)+'">'+esc((p.title||'P')[0])+'</div>';
+  }
+  let tags='';
+  (p.tags||'').split(',').filter(Boolean).forEach(t=>{
+    tags+='<span class="tag">'+esc(t.trim())+'</span>';
+  });
+  let acts='';
+  if(p.link_url) acts+='<a href="'+esc(p.link_url)+'" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none">바로가기</a>';
+  if(p.file_url) acts+='<a href="'+esc(p.file_url)+'" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none">다운로드</a>';
+  if(!p.link_url&&!p.file_url) acts+='<span style="color:var(--sub);font-size:.85rem">링크 없음</span>';
+
+  let admin='';
+  if(S.isAdmin){
+    admin='<div class="card-admin-actions">'
+      +'<button class="card-admin-btn card-edit-btn" data-action="edit-card" data-id="'+p.id+'" title="수정">&#9998;</button>'
+      +'<button class="card-admin-btn card-delete-btn" data-action="delete-card" data-id="'+p.id+'" title="삭제">&times;</button>'
+      +'</div>';
+  }
+
+  return '<div class="project-card fade-in" style="animation-delay:'+i*0.06+'s">'
+    + admin + thumb
+    + '<div class="card-body">'
+    + '<span class="card-category '+catClass(p.category)+'">'+esc(p.category||'기타')+'</span>'
+    + '<h3 class="card-title">'+esc(p.title||'제목 없음')+'</h3>'
+    + '<p class="card-desc">'+esc(p.description||'')+'</p>'
+    + (tags ? '<div class="card-tags">'+tags+'</div>' : '')
+    + '<div class="card-actions">'+acts+'</div>'
+    + '</div></div>';
+}
+
+// ============================================================
+//  MODAL — #app과 완전 분리, 별도 DOM에 렌더링
+// ============================================================
+function openModal(type, editData){
+  S.modalType = type;
+  S.editProj = editData || null;
+  const mb = document.getElementById('modal-body');
+  const ol = document.getElementById('modal-overlay');
+  if(!mb || !ol) return;
+
+  let html = '';
+
+  if(type === 'login'){
+    html = '<h2>관리자 로그인</h2>'
+      + '<label>비밀번호</label>'
+      + '<input type="password" id="modal-pw" placeholder="비밀번호를 입력하세요">'
+      + '<div class="modal-actions">'
+      + '<button class="btn btn-ghost" data-action="close-modal">취소</button>'
+      + '<button class="btn btn-primary" data-action="do-login">로그인</button>'
+      + '</div>';
+  }
+
+  if(type === 'add' || type === 'edit'){
+    const p = editData || {};
+    const isE = (type === 'edit');
+    let opts = '';
+    CONFIG.CATEGORIES.filter(c=>c!=='전체').forEach(c=>{
+      opts += '<option value="'+c+'" '+(p.category===c?'selected':'')+'>'+c+'</option>';
+    });
+    html = '<h2>'+(isE?'프로젝트 수정':'새 프로젝트')+'</h2>'
+      + '<label>제목 *</label>'
+      + '<input type="text" id="f-title" value="'+esc(p.title||'')+'" placeholder="프로젝트 이름">'
+      + '<label>설명</label>'
+      + '<textarea id="f-desc" placeholder="프로젝트에 대해 간단히 설명해주세요">'+esc(p.description||'')+'</textarea>'
+      + '<label>카테고리</label>'
+      + '<select id="f-cat">'+opts+'</select>'
+      + '<label>태그 (쉼표로 구분)</label>'
+      + '<input type="text" id="f-tags" value="'+esc(p.tags||'')+'" placeholder="React, TypeScript, 교육">'
+      + '<label>썸네일 이미지 URL</label>'
+      + '<input type="text" id="f-thumb" value="'+esc(p.thumbnail||'')+'" placeholder="https://...">'
+      + '<label>웹페이지 링크</label>'
+      + '<input type="text" id="f-link" value="'+esc(p.link_url||'')+'" placeholder="https://...">'
+      + '<label>파일 다운로드 링크</label>'
+      + '<input type="text" id="f-file" value="'+esc(p.file_url||'')+'" placeholder="https://drive.google.com/...">'
+      + '<div class="modal-actions">'
+      + '<button class="btn btn-ghost" data-action="close-modal">취소</button>'
+      + '<button class="btn btn-primary" data-action="save-project">'+(isE?'저장':'추가')+'</button>'
+      + '</div>';
+  }
+
+  if(type === 'profile'){
+    const p = S.profile;
+    html = '<h2>프로필 수정</h2>'
+      + '<label>이름</label>'
+      + '<input type="text" id="f-pname" value="'+esc(p.name||'')+'" placeholder="이름">'
+      + '<label>소개</label>'
+      + '<textarea id="f-pbio" placeholder="간단한 소개">'+esc(p.bio||'')+'</textarea>'
+      + '<label>프로필 이미지 URL</label>'
+      + '<input type="text" id="f-pavatar" value="'+esc(p.avatar||'')+'" placeholder="https://...">'
+      + '<div class="modal-actions">'
+      + '<button class="btn btn-ghost" data-action="close-modal">취소</button>'
+      + '<button class="btn btn-primary" data-action="save-profile">저장</button>'
+      + '</div>';
+  }
+
+  mb.innerHTML = html;
+  ol.classList.add('open');
+
+  // 포커스
+  requestAnimationFrame(()=>{
+    const first = mb.querySelector('input,textarea');
+    if(first) first.focus();
+  });
+}
+
+function closeModal(){
+  S.modalType = null;
+  S.editProj = null;
+  const ol = document.getElementById('modal-overlay');
+  if(ol) ol.classList.remove('open');
+}
+
+// ============================================================
+//  ACTION HANDLERS
+// ============================================================
+function doLogin(){
+  const el = document.getElementById('modal-pw');
+  if(!el) return;
+  if(el.value === CONFIG.ADMIN_PASSWORD){
+    S.isAdmin = true;
+    closeModal();
+    render();
+    toast('관리자 모드 활성화!');
+  } else {
+    toast('비밀번호가 틀립니다');
+  }
+}
+
+async function saveProject(){
+  const titleEl = document.getElementById('f-title');
+  if(!titleEl) return;
+  const title = titleEl.value.trim();
+  if(!title){ toast('제목을 입력해주세요'); return; }
+
+  const data = {
+    title: title,
+    description: (document.getElementById('f-desc')?.value||'').trim(),
+    category: document.getElementById('f-cat')?.value || '기타',
+    tags: (document.getElementById('f-tags')?.value||'').trim(),
+    thumbnail: (document.getElementById('f-thumb')?.value||'').trim(),
+    link_url: (document.getElementById('f-link')?.value||'').trim(),
+    file_url: (document.getElementById('f-file')?.value||'').trim()
+  };
+
+  if(S.modalType === 'edit' && S.editProj){
+    await DB.update(S.editProj.id, data);
+    toast('수정 완료!');
+  } else {
+    await DB.add(data);
+    toast('프로젝트 추가 완료!');
+  }
+
+  closeModal();
+  S.projects = await DB.list();
+  S.loading = false;
+  render();
+}
+
+function saveProfile(){
+  const profile = {
+    name: (document.getElementById('f-pname')?.value||'').trim() || CONFIG.PROFILE_NAME,
+    bio: (document.getElementById('f-pbio')?.value||'').trim(),
+    avatar: (document.getElementById('f-pavatar')?.value||'').trim()
+  };
+  DB.saveProfile(profile);
+  S.profile = profile;
+  closeModal();
+  render();
+  toast('프로필이 업데이트되었습니다!');
+}
+
+function doSetup(save){
+  if(save){
+    const url = (document.getElementById('setup-url')?.value||'').trim();
+    const key = (document.getElementById('setup-key')?.value||'').trim();
+    const pw = (document.getElementById('setup-pw')?.value||'').trim();
+    if(url && key){
+      CONFIG.SUPABASE_URL = url;
+      CONFIG.SUPABASE_ANON_KEY = key;
+      try { sb = window.supabase.createClient(url, key); useSB = true; } catch(e){}
+    }
+    if(pw) CONFIG.ADMIN_PASSWORD = pw;
+  }
+  localStorage.setItem('archive_setup_done','1');
+  S.setupDone = true;
+  seedDemos();
+  render();
   loadProjects();
 }
 
-// ═══════════════════════════════════
-// Data: Profile
-// ═══════════════════════════════════
-async function loadProfile() {
-  if (isDemoMode) return;
-  try {
-    const { data } = await sb.from('profile').select('*').eq('id', 1).single();
-    if (data) { profile = data; renderProfile(); }
-  } catch (e) { console.log('Profile load skipped'); }
-}
+// ============================================================
+//  EVENT DELEGATION — document 레벨, 한 번만 등록
+// ============================================================
+document.addEventListener('click', async function(e){
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
 
-function renderProfile() {
-  document.getElementById('profileName').textContent = profile.name || '내 아카이브';
-  document.getElementById('profileBio').textContent = profile.bio || '';
-  if (profile.image_url) {
-    document.getElementById('profileImg').src = profile.image_url;
-  }
-}
+  const action = btn.dataset.action;
 
-// ═══════════════════════════════════
-// Data: Projects
-// ═══════════════════════════════════
-async function loadProjects() {
-  if (isDemoMode) return;
-  try {
-    const { data, error } = await sb.from('projects').select('*').order('sort_order').order('created_at', { ascending: false });
-    if (error) throw error;
-    projects = data || [];
-    renderCategories();
-    renderCards();
-    updateStats();
-  } catch (e) {
-    console.error(e);
-    document.getElementById('loadingState').innerHTML = `
-      <div class="empty-state">
-        <div class="emoji">❌</div>
-        <div class="msg">데이터를 불러오지 못했습니다. Supabase 설정을 확인해주세요.</div>
-      </div>`;
-  }
-}
-
-function updateStats() {
-  document.getElementById('totalCount').textContent = projects.length;
-  const cats = new Set(projects.map(p => p.category).filter(Boolean));
-  document.getElementById('catCount').textContent = cats.size;
-}
-
-// ═══════════════════════════════════
-// Render: Categories
-// ═══════════════════════════════════
-function renderCategories() {
-  const cats = [...new Set(projects.map(p => p.category).filter(Boolean))];
-  const wrap = document.getElementById('catPills');
-  wrap.innerHTML = `<button class="cat-pill active" data-cat="all" onclick="selectCategory(this)">전체</button>`;
-  cats.forEach(c => {
-    wrap.innerHTML += `<button class="cat-pill" data-cat="${c}" onclick="selectCategory(this)">${getCatEmoji(c)} ${c}</button>`;
-  });
-}
-
-function getCatEmoji(c) {
-  return { '웹':'🌐','앱':'📱','디자인':'🎨','도구':'🛠️','기타':'📦' }[c] || '📦';
-}
-
-function getBadgeClass(c) {
-  return { '웹':'badge-web','앱':'badge-app','디자인':'badge-design','도구':'badge-tool','기타':'badge-etc' }[c] || 'badge-etc';
-}
-
-function selectCategory(el) {
-  document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  activeCategory = el.dataset.cat;
-  filterCards();
-}
-
-// ═══════════════════════════════════
-// Render: Cards
-// ═══════════════════════════════════
-function renderCards(filtered) {
-  const list = filtered || projects;
-  const grid = document.getElementById('cardsGrid');
-  
-  if (list.length === 0 && !isAdmin) {
-    grid.innerHTML = `<div class="empty-state"><div class="emoji">📭</div><div class="msg">아직 등록된 프로젝트가 없습니다</div></div>`;
-    return;
-  }
-
-  let html = '';
-  list.forEach((p, i) => {
-    const tags = (p.tags || '').split(',').map(t => t.trim()).filter(Boolean);
-    const thumbContent = p.thumbnail 
-      ? `<img src="${esc(p.thumbnail)}" alt="${esc(p.title)}" onerror="this.style.display='none'">`
-      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3.5rem;opacity:0.6;">${getCatEmoji(p.category)}</div>`;
-
-    html += `
-    <div class="project-card" style="animation-delay:${i * 0.06}s">
-      <div class="card-thumb">
-        ${thumbContent}
-        <span class="card-category-badge ${getBadgeClass(p.category)}">${p.category || '기타'}</span>
-      </div>
-      <div class="card-body">
-        <div class="card-admin-actions">
-          <button class="btn-edit" onclick="editProject('${p.id}')">✏️ 수정</button>
-          <button class="btn-delete" onclick="deleteProject('${p.id}')">🗑️ 삭제</button>
-        </div>
-        <div class="card-title">${esc(p.title)}</div>
-        <div class="card-desc">${esc(p.description || '')}</div>
-        <div class="card-tags">${tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>
-        <div class="card-actions">
-          ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener" class="card-btn btn-link">🔗 바로가기</a>` : ''}
-          ${p.file_url ? `<a href="${esc(p.file_url)}" target="_blank" rel="noopener" class="card-btn btn-download">⬇️ 다운로드</a>` : ''}
-          ${!p.link && !p.file_url ? `<span class="card-btn" style="background:var(--bg);color:var(--text-light);cursor:default;">링크 없음</span>` : ''}
-        </div>
-      </div>
-    </div>`;
-  });
-
-  html += `<button class="add-card" onclick="openAddModal()"><span class="plus">+</span><span class="label">새 프로젝트 추가</span></button>`;
-  grid.innerHTML = html;
-}
-
-function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s || '';
-  return d.innerHTML;
-}
-
-// ═══════════════════════════════════
-// Filter
-// ═══════════════════════════════════
-function filterCards() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  let filtered = projects;
-  if (activeCategory !== 'all') filtered = filtered.filter(p => p.category === activeCategory);
-  if (q) filtered = filtered.filter(p => 
-    (p.title||'').toLowerCase().includes(q) ||
-    (p.description||'').toLowerCase().includes(q) ||
-    (p.tags||'').toLowerCase().includes(q)
-  );
-  renderCards(filtered);
-}
-
-// ═══════════════════════════════════
-// Admin Mode
-// ═══════════════════════════════════
-function toggleAdmin() {
-  if (isAdmin) {
-    isAdmin = false;
-    document.getElementById('app').classList.remove('admin-mode');
-    document.getElementById('adminToggle').classList.remove('active');
-    document.getElementById('adminToggle').textContent = '🔐 관리자 모드';
-    renderCards();
-    toast('관리자 모드를 종료했습니다', 'success');
-  } else {
-    document.getElementById('pwModal').classList.add('show');
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwError').style.display = 'none';
-    setTimeout(() => document.getElementById('pwInput').focus(), 200);
-  }
-}
-
-function checkPassword() {
-  if (document.getElementById('pwInput').value === ADMIN_PASSWORD) {
-    isAdmin = true;
-    document.getElementById('app').classList.add('admin-mode');
-    document.getElementById('adminToggle').classList.add('active');
-    document.getElementById('adminToggle').textContent = '🔓 관리자 모드 종료';
-    closePwModal();
-    renderCards();
-    toast('관리자 모드가 활성화되었습니다!', 'success');
-  } else {
-    document.getElementById('pwError').style.display = 'block';
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwInput').focus();
-  }
-}
-
-function closePwModal() { document.getElementById('pwModal').classList.remove('show'); }
-
-// ═══════════════════════════════════
-// CRUD: Projects
-// ═══════════════════════════════════
-function openAddModal() {
-  document.getElementById('editModalTitle').textContent = '✏️ 새 프로젝트 추가';
-  ['editId','editTitle','editDesc','editTags','editThumb','editLink','editFile'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('editCategory').value = '웹';
-  document.getElementById('editModal').classList.add('show');
-}
-
-function editProject(id) {
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('editModalTitle').textContent = '✏️ 프로젝트 수정';
-  document.getElementById('editId').value = p.id;
-  document.getElementById('editTitle').value = p.title || '';
-  document.getElementById('editDesc').value = p.description || '';
-  document.getElementById('editCategory').value = p.category || '기타';
-  document.getElementById('editTags').value = p.tags || '';
-  document.getElementById('editThumb').value = p.thumbnail || '';
-  document.getElementById('editLink').value = p.link || '';
-  document.getElementById('editFile').value = p.file_url || '';
-  document.getElementById('editModal').classList.add('show');
-}
-
-function closeEditModal() { document.getElementById('editModal').classList.remove('show'); }
-
-async function saveProject() {
-  const id = document.getElementById('editId').value;
-  const data = {
-    title: document.getElementById('editTitle').value.trim(),
-    description: document.getElementById('editDesc').value.trim(),
-    category: document.getElementById('editCategory').value,
-    tags: document.getElementById('editTags').value.trim(),
-    thumbnail: document.getElementById('editThumb').value.trim(),
-    link: document.getElementById('editLink').value.trim(),
-    file_url: document.getElementById('editFile').value.trim(),
-  };
-
-  if (!data.title) { toast('제목을 입력해주세요!', 'error'); return; }
-
-  if (isDemoMode) {
-    if (id) {
-      const idx = projects.findIndex(x => x.id === id);
-      if (idx >= 0) projects[idx] = { ...projects[idx], ...data };
-    } else {
-      data.id = 'demo_' + Date.now();
-      data.sort_order = projects.length;
-      projects.push(data);
+  switch(action){
+    case 'setup-skip':  doSetup(false); break;
+    case 'setup-save':  doSetup(true); break;
+    case 'open-login':  openModal('login'); break;
+    case 'open-add':    openModal('add'); break;
+    case 'open-profile':openModal('profile'); break;
+    case 'logout':      S.isAdmin=false; render(); toast('로그아웃 되었습니다'); break;
+    case 'close-modal': closeModal(); break;
+    case 'do-login':    doLogin(); break;
+    case 'save-project':await saveProject(); break;
+    case 'save-profile':saveProfile(); break;
+    case 'filter':      S.category = btn.dataset.cat||'전체'; render(); break;
+    case 'edit-card': {
+      const proj = S.projects.find(x => String(x.id) === String(btn.dataset.id));
+      if(proj) openModal('edit', {...proj});
+      break;
     }
-    closeEditModal();
-    renderCategories();
-    renderCards();
-    updateStats();
-    toast(id ? '프로젝트가 수정되었습니다!' : '새 프로젝트가 추가되었습니다!', 'success');
-    return;
-  }
-
-  try {
-    if (id) {
-      await sb.from('projects').update(data).eq('id', id);
-    } else {
-      data.sort_order = projects.length;
-      await sb.from('projects').insert(data);
+    case 'delete-card': {
+      if(!confirm('정말 삭제할까요?')) return;
+      const id = Number(btn.dataset.id) || btn.dataset.id;
+      await DB.remove(id);
+      toast('삭제 완료!');
+      S.projects = await DB.list();
+      render();
+      break;
     }
-    closeEditModal();
-    await loadProjects();
-    toast(id ? '프로젝트가 수정되었습니다!' : '새 프로젝트가 추가되었습니다!', 'success');
-  } catch (e) {
-    toast('저장에 실패했습니다: ' + e.message, 'error');
   }
-}
-
-async function deleteProject(id) {
-  if (!confirm('정말 이 프로젝트를 삭제할까요?')) return;
-
-  if (isDemoMode) {
-    projects = projects.filter(x => x.id !== id);
-    renderCategories();
-    renderCards();
-    updateStats();
-    toast('프로젝트가 삭제되었습니다', 'success');
-    return;
-  }
-
-  try {
-    await sb.from('projects').delete().eq('id', id);
-    await loadProjects();
-    toast('프로젝트가 삭제되었습니다', 'success');
-  } catch (e) {
-    toast('삭제 실패: ' + e.message, 'error');
-  }
-}
-
-// ═══════════════════════════════════
-// Profile
-// ═══════════════════════════════════
-function handleProfileClick() {
-  if (!isAdmin) return;
-  document.getElementById('editProfileName').value = profile.name || '';
-  document.getElementById('editProfileBio').value = profile.bio || '';
-  document.getElementById('editProfileImg').value = profile.image_url || '';
-  document.getElementById('profileModal').classList.add('show');
-}
-function closeProfileModal() { document.getElementById('profileModal').classList.remove('show'); }
-
-async function saveProfile() {
-  const data = {
-    name: document.getElementById('editProfileName').value.trim(),
-    bio: document.getElementById('editProfileBio').value.trim(),
-    image_url: document.getElementById('editProfileImg').value.trim(),
-  };
-
-  if (isDemoMode) {
-    profile = { ...profile, ...data };
-    renderProfile();
-    closeProfileModal();
-    toast('프로필이 업데이트되었습니다!', 'success');
-    return;
-  }
-
-  try {
-    await sb.from('profile').upsert({ id: 1, ...data });
-    profile = { ...profile, ...data };
-    renderProfile();
-    closeProfileModal();
-    toast('프로필이 업데이트되었습니다!', 'success');
-  } catch (e) {
-    toast('프로필 저장 실패: ' + e.message, 'error');
-  }
-}
-
-// ═══════════════════════════════════
-// Supabase Config
-// ═══════════════════════════════════
-function openConfigModal() {
-  const cfg = getConfig();
-  if (cfg) {
-    document.getElementById('cfgUrl').value = cfg.url || '';
-    document.getElementById('cfgKey').value = cfg.key || '';
-    document.getElementById('cfgPw').value = cfg.password || '';
-  }
-  document.getElementById('configModal').classList.add('show');
-}
-function closeConfigModal() { document.getElementById('configModal').classList.remove('show'); }
-
-function saveConfig() {
-  const url = document.getElementById('cfgUrl').value.trim();
-  const key = document.getElementById('cfgKey').value.trim();
-  const password = document.getElementById('cfgPw').value.trim() || '1234';
-  if (!url || !key) { toast('URL과 Key를 모두 입력해주세요!', 'error'); return; }
-  localStorage.setItem('archive_sb_cfg', JSON.stringify({ url, key, password }));
-  ADMIN_PASSWORD = password;
-  closeConfigModal();
-  toast('Supabase 연결 설정이 저장되었습니다!', 'success');
-  initSupabase(url, key);
-}
-
-// ═══════════════════════════════════
-// Toast
-// ═══════════════════════════════════
-function toast(msg, type = 'success') {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = `toast toast-${type} show`;
-  setTimeout(() => el.classList.remove('show'), 2500);
-}
-
-// Close modals on overlay click
-document.querySelectorAll('.modal-overlay').forEach(o => {
-  o.addEventListener('click', e => {
-    if (e.target === o) o.classList.remove('show');
-  });
 });
+
+// 모달 배경 클릭 닫기
+document.getElementById('modal-overlay').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+// 검색 입력
+document.addEventListener('input', function(e){
+  if(e.target.id === 'search-input'){
+    S.search = e.target.value;
+    // 커서 위치 기억
+    const pos = e.target.selectionStart;
+    render();
+    requestAnimationFrame(()=>{
+      const el = document.getElementById('search-input');
+      if(el){ el.focus(); el.setSelectionRange(pos, pos); }
+    });
+  }
+});
+
+// 모달 내 Enter 키
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target.id === 'modal-pw'){
+    e.preventDefault();
+    doLogin();
+  }
+});
+
+// ============================================================
+//  INIT
+// ============================================================
+async function loadProjects(){
+  S.loading = true;
+  render();
+  S.projects = await DB.list();
+  S.loading = false;
+  render();
+}
+
+function seedDemos(){
+  if(localStorage.getItem(SK)) return;
+  setLS(SK, [
+    {id:1,title:'교실 타이머',description:'수업 시간을 관리하는 깔끔한 타이머 웹앱입니다.',category:'도구',tags:'HTML,CSS,JavaScript',thumbnail:'',link_url:'#',file_url:'',created_at:new Date().toISOString()},
+    {id:2,title:'퀴즈 배틀',description:'학생들이 실시간으로 참여하는 퀴즈 대결 게임.',category:'게임',tags:'React,Supabase,실시간',thumbnail:'',link_url:'#',file_url:'',created_at:new Date().toISOString()},
+    {id:3,title:'우리반 홈페이지',description:'학부모와 학생들을 위한 반 소개 홈페이지.',category:'웹',tags:'Next.js,Tailwind,반응형',thumbnail:'',link_url:'#',file_url:'#',created_at:new Date().toISOString()},
+    {id:4,title:'자리 배치 도우미',description:'드래그 앤 드롭으로 학생 자리를 배치하는 도구.',category:'도구',tags:'JavaScript,Canvas,교육',thumbnail:'',link_url:'',file_url:'#',created_at:new Date().toISOString()},
+    {id:5,title:'학급 포스터 디자인',description:'Canva 스타일의 간단한 포스터 제작 도구.',category:'디자인',tags:'Canvas,이미지편집,교육',thumbnail:'',link_url:'#',file_url:'',created_at:new Date().toISOString()},
+  ]);
+}
+
+if(S.setupDone){ seedDemos(); loadProjects(); }
+else { render(); }
 </script>
 </body>
 </html>
